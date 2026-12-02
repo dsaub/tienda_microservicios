@@ -8,6 +8,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -69,6 +70,10 @@ public class User implements UserDetails {
     @Column(nullable = false)
     @Getter @Setter
     private String locale = "en_GB";
+
+    @Column(nullable = false)
+    @Getter @Setter
+    private boolean confirmed = false;
 
     @PrePersist
     protected void onCreate() {
