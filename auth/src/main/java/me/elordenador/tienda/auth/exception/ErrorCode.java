@@ -35,6 +35,7 @@ public enum ErrorCode {
         public static final String REQUIRED_PASSWORD = "REQUIRED_PASSWORD";
         public static final String PASSWORD_TOO_SHORT = "PASSWORD_TOO_SHORT";
         public static final String WEAK_PASSWORD = "WEAK_PASSWORD";
+        public static final String INVALID_LOCALE = "INVALID_LOCALE";
 
         private Codes() {}
     }

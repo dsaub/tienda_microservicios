@@ -72,6 +72,12 @@ public class AuthController {
         user.setPassword(request.password());
         user.setEmail(request.email());
         user.setFullname(request.full_name());
+        String locale = request.locale();
+        if (locale == null || "".equals(locale)) {
+            user.setLocale("en_GB");
+        } else {
+            user.setLocale(locale);
+        }
         user.setEnabled(true);
         userRepository.save(user);
         emailService.sendConfirmationEmail(user);

@@ -33,6 +33,10 @@ import me.elordenador.tienda.auth.exception.ErrorCode.Codes;
  *                 <li>{@code PASSWORD_TOO_SHORT}: Tiene menos de 8 o mas de 64 caracteres</li>
  *                 <li>{@code WEAK_PASSWORD}: La contraseña es debil</li>
  *                 </ul>
+ * @param locale Idioma del usuario.
+ *               <ul>
+ *               <li>{@code INVALID_LOCALE}: El campo no cumple los requisitos (minimo 2 caracteres, maximo 10)</li>
+ *               </ul>
  */
 public record RegisterRequest(
         @NotBlank(message = Codes.REQUIRED_FULLNAME)
@@ -49,6 +53,9 @@ public record RegisterRequest(
         @NotBlank(message = Codes.REQUIRED_PASSWORD)
         @Size(min = 8, max = 64, message = Codes.PASSWORD_TOO_SHORT)
         @Pattern(regexp = "^(?=.*[A-Z])(?=.*\\d).+$", message = Codes.WEAK_PASSWORD)
-        String password
+        String password,
+
+        @Size(min = 2, max = 10, message = Codes.INVALID_LOCALE)
+        String locale
 ) {
 }
