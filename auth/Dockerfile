@@ -14,7 +14,8 @@ FROM eclipse-temurin:25-jre-alpine
 LABEL org.opencontainers.image.source="https://github.com/dsaub/tienda_microservicios"
 WORKDIR /app
 
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN apk update && apk upgrade --no-cache \
+ && addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 COPY --from=builder /app/build/libs/*.jar app.jar

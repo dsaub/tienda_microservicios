@@ -1,6 +1,6 @@
 services:
   redis:
-    image: redis:8.12-alpine
+    build: ./redis
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
