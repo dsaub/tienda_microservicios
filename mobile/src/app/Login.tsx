@@ -1,17 +1,39 @@
 import { useNavigation } from "expo-router";
+import { useState } from "react";
 import { StyleSheet } from 'react-native';
 import { Button, Surface, Text, TextInput } from "react-native-paper";
 const Login = () => {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const loginAction = async () => {
+        try {
+            const response = await fetch("https://tienda.app.elordenador.org/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({email,password})
+            });
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            const data = await response.json();
+            console.log(data);
+
+        } catch (error) {
+            console.error("Error al iniciar sesión:", error);
+        }
+    };
     const nav = useNavigation();
     return (
         <Surface style={styles.container}>  
             <Text style={styles.title} variant="displayMedium">Iniciar sesión</Text>
             <Surface elevation={3} style={styles.loginSurface}>
-                <TextInput style={styles.inputs} label="Correo Electrónico" />
-                <TextInput style={styles.inputs} label="Contraseña" />
+                <TextInput style={styles.inputs} label="Correo Electrónico" value={email} onChangeText={setEmail} />
+                <TextInput style={styles.inputs} label="Contraseña" value={password} onChangeText={setPassword} secureTextEntry />
                 
             </Surface>
-            <Button mode="contained-tonal" style={styles.loginBtn}>Login</Button>
+            <Button mode="contained-tonal" style={styles.loginBtn} onPress={loginAction}>Login</Button>
         </Surface>
     )
 }

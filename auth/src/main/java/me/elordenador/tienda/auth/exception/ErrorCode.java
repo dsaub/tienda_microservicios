@@ -22,7 +22,8 @@ public enum ErrorCode {
     EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT),
     USERNAME_ALREADY_EXISTS(HttpStatus.CONFLICT),
     USER_DISABLED(HttpStatus.FORBIDDEN),
-    USER_NOT_FOUND(HttpStatus.NOT_FOUND);
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND),
+    USER_NOT_VALIDATED(HttpStatus.FORBIDDEN);
 
     private final HttpStatus status;
 

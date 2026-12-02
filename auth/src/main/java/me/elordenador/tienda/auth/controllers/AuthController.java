@@ -53,6 +53,10 @@ public class AuthController {
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS);
         }
 
+        if (!user.isConfirmed()) {
+            throw new ApiException(ErrorCode.USER_NOT_VALIDATED);
+        }
+
         String token = jwtService.generateToken(user);
         return TokenDTO.builder().type("Bearer").token(token).build();
     }
