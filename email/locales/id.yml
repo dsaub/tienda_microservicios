@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Verifikasi akun Anda, {{ username }}"
+  preheader: "Tinggal satu klik lagi untuk mengaktifkan akun Anda."
+  greeting: "Halo {{ username }}"
+  intro: "Terima kasih telah mendaftar di {{ brand_name }}. Konfirmasi alamat email Anda untuk mengaktifkan akun."
+  cta: "Verifikasi akun"
+  fallback_hint: "Jika tombol tidak berfungsi, salin dan tempel tautan ini ke browser Anda:"
+  expiry: "Tautan berlaku selama 24 jam."
+  footer: "Jika Anda tidak mendaftar, abaikan email ini."

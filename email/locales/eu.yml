@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Berretsi zure kontua, {{ username }}"
+  preheader: "Klik bakar bat falta da zure kontua aktibatzeko."
+  greeting: "Kaixo {{ username }}"
+  intro: "Eskerrik asko {{ brand_name }}(e)n izena emateagatik. Berretsi zure helbide elektronikoa kontua aktibatzeko."
+  cta: "Kontua berretsi"
+  fallback_hint: "Botoiak ez badu funtzionatzen, kopiatu eta itsatsi esteka hau zure nabigatzailean:"
+  expiry: "Esteka 24 ordutan iraungitzen da."
+  footer: "Izena eman ez baduzu, ez ikusi egin mezu honi."

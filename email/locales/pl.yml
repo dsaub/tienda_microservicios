@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Potwierdź swoje konto, {{ username }}"
+  preheader: "Jeszcze tylko jedno kliknięcie, aby aktywować konto."
+  greeting: "Cześć {{ username }}"
+  intro: "Dziękujemy za rejestrację w {{ brand_name }}. Potwierdź swój adres e-mail, aby aktywować konto."
+  cta: "Potwierdź konto"
+  fallback_hint: "Jeśli przycisk nie działa, skopiuj i wklej ten link do przeglądarki:"
+  expiry: "Link wygaśnie za 24 godziny."
+  footer: "Jeśli to nie ty się rejestrowałeś, zignoruj tę wiadomość."

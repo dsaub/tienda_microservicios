@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Potvrďte svůj účet, {{ username }}"
+  preheader: "Stačí jedno kliknutí k aktivaci účtu."
+  greeting: "Ahoj {{ username }}"
+  intro: "Děkujeme za registraci na {{ brand_name }}. Potvrďte svou e-mailovou adresu a aktivujte účet."
+  cta: "Potvrdit účet"
+  fallback_hint: "Pokud tlačítko nefunguje, zkopírujte a vložte tento odkaz do prohlížeče:"
+  expiry: "Platnost odkazu vyprší za 24 hodin."
+  footer: "Pokud jste se neregistrovali, tento e-mail ignorujte."

@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Erősítsd meg a fiókodat, {{ username }}"
+  preheader: "Már csak egy kattintás a fiókod aktiválásához."
+  greeting: "Szia {{ username }}"
+  intro: "Köszönjük, hogy regisztráltál a(z) {{ brand_name }} oldalon. Erősítsd meg az e-mail-címedet a fiók aktiválásához."
+  cta: "Fiók megerősítése"
+  fallback_hint: "Ha a gomb nem működik, másold be ezt a linket a böngészőbe:"
+  expiry: "A link 24 óra múlva lejár."
+  footer: "Ha nem regisztráltál, hagyd figyelmen kívül ezt az e-mailt."

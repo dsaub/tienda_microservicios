@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Xác minh tài khoản của bạn, {{ username }}"
+  preheader: "Chỉ còn một cú nhấp để kích hoạt tài khoản."
+  greeting: "Xin chào {{ username }}"
+  intro: "Cảm ơn bạn đã đăng ký tại {{ brand_name }}. Hãy xác nhận địa chỉ email để kích hoạt tài khoản."
+  cta: "Xác minh tài khoản"
+  fallback_hint: "Nếu nút không hoạt động, hãy sao chép và dán liên kết này vào trình duyệt:"
+  expiry: "Liên kết hết hạn sau 24 giờ."
+  footer: "Nếu bạn không đăng ký, hãy bỏ qua email này."

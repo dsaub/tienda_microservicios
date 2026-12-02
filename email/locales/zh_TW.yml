@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "請驗證您的帳戶，{{ username }}"
+  preheader: "只需再點擊一次即可啟用您的帳戶。"
+  greeting: "您好，{{ username }}"
+  intro: "感謝您註冊 {{ brand_name }}。請確認您的電子郵件以啟用帳戶。"
+  cta: "驗證帳戶"
+  fallback_hint: "如果按鈕無法使用，請複製此連結並貼到瀏覽器中："
+  expiry: "連結將在24小時後失效。"
+  footer: "如果您沒有註冊，請忽略此郵件。"

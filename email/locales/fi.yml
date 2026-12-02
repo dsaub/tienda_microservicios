@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Vahvista tilisi, {{ username }}"
+  preheader: "Vielä yksi klikkaus tilin aktivointiin."
+  greeting: "Hei {{ username }}"
+  intro: "Kiitos rekisteröitymisestä palveluun {{ brand_name }}. Vahvista sähköpostiosoitteesi aktivoidaksesi tilin."
+  cta: "Vahvista tili"
+  fallback_hint: "Jos painike ei toimi, kopioi ja liitä tämä linkki selaimeesi:"
+  expiry: "Linkki vanhenee 24 tunnin kuluttua."
+  footer: "Jos et rekisteröitynyt, voit jättää tämän viestin huomiotta."

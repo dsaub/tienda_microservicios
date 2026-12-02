@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Hesabınızı doğrulayın, {{ username }}"
+  preheader: "Hesabınızı etkinleştirmek için bir tık kaldı."
+  greeting: "Merhaba {{ username }}"
+  intro: "{{ brand_name }} platformuna kaydolduğunuz için teşekkürler. Hesabınızı etkinleştirmek için e-posta adresinizi doğrulayın."
+  cta: "Hesabı doğrula"
+  fallback_hint: "Düğme çalışmazsa, bu bağlantıyı kopyalayıp tarayıcınıza yapıştırın:"
+  expiry: "Bağlantı 24 saat içinde geçerliliğini yitirir."
+  footer: "Kaydolmadıysanız bu e-postayı yok sayın."

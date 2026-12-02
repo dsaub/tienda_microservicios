@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Confirme a sua conta, {{ username }}"
+  preheader: "Falta só um clique para ativar a sua conta."
+  greeting: "Olá {{ username }}"
+  intro: "Obrigado por se registar em {{ brand_name }}. Confirme o seu endereço de e-mail para ativar a conta."
+  cta: "Confirmar conta"
+  fallback_hint: "Se o botão não funcionar, copie e cole esta ligação no seu navegador:"
+  expiry: "A ligação expira em 24 horas."
+  footer: "Se não se registou, ignore este e-mail."

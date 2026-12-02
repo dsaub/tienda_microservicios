@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Bekräfta ditt konto, {{ username }}"
+  preheader: "Bara ett klick kvar för att aktivera ditt konto."
+  greeting: "Hej {{ username }}"
+  intro: "Tack för att du registrerade dig hos {{ brand_name }}. Bekräfta din e-postadress för att aktivera kontot."
+  cta: "Bekräfta konto"
+  fallback_hint: "Om knappen inte fungerar, kopiera och klistra in länken i webbläsaren:"
+  expiry: "Länken upphör att gälla om 24 timmar."
+  footer: "Om du inte registrerade dig kan du ignorera detta e-postmeddelande."

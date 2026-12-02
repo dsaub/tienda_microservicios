@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Confirma el teu compte, {{ username }}"
+  preheader: "Només falta un clic per activar el teu compte."
+  greeting: "Hola {{ username }}"
+  intro: "Gràcies per registrar-te a {{ brand_name }}. Confirma la teva adreça de correu per activar el compte."
+  cta: "Confirmar compte"
+  fallback_hint: "Si el botó no funciona, copia i enganxa aquest enllaç al navegador:"
+  expiry: "L'enllaç caduca en 24 hores."
+  footer: "Si no t'has registrat, ignora aquest correu."

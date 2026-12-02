@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Bekreft kontoen din, {{ username }}"
+  preheader: "Bare ett klikk igjen for å aktivere kontoen din."
+  greeting: "Hei {{ username }}"
+  intro: "Takk for at du registrerte deg hos {{ brand_name }}. Bekreft e-postadressen din for å aktivere kontoen."
+  cta: "Bekreft konto"
+  fallback_hint: "Hvis knappen ikke fungerer, kopier og lim inn denne lenken i nettleseren:"
+  expiry: "Lenken utløper om 24 timer."
+  footer: "Hvis du ikke registrerte deg, kan du se bort fra denne e-posten."

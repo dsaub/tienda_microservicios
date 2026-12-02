@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Bevestig je account, {{ username }}"
+  preheader: "Nog één klik om je account te activeren."
+  greeting: "Hallo {{ username }}"
+  intro: "Bedankt voor je registratie bij {{ brand_name }}. Bevestig je e-mailadres om je account te activeren."
+  cta: "Account bevestigen"
+  fallback_hint: "Werkt de knop niet? Kopieer en plak deze link in je browser:"
+  expiry: "De link verloopt over 24 uur."
+  footer: "Als je je niet hebt geregistreerd, kun je deze e-mail negeren."

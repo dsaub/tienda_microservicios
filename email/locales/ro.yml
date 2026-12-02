@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Confirmă-ți contul, {{ username }}"
+  preheader: "Mai ai nevoie de un singur clic pentru a-ți activa contul."
+  greeting: "Salut, {{ username }}"
+  intro: "Îți mulțumim că te-ai înregistrat pe {{ brand_name }}. Confirmă adresa de e-mail pentru a-ți activa contul."
+  cta: "Confirmă contul"
+  fallback_hint: "Dacă butonul nu funcționează, copiază și lipește acest link în browser:"
+  expiry: "Linkul expiră în 24 de ore."
+  footer: "Dacă nu te-ai înregistrat, ignoră acest e-mail."

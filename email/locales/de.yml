@@ -1,0 +1,9 @@
+USER_CONFIRMATION:
+  subject: "Bestätige dein Konto, {{ username }}"
+  preheader: "Nur noch ein Klick, um dein Konto zu aktivieren."
+  greeting: "Hallo {{ username }}"
+  intro: "Danke für deine Registrierung bei {{ brand_name }}. Bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren."
+  cta: "Konto bestätigen"
+  fallback_hint: "Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:"
+  expiry: "Der Link läuft in 24 Stunden ab."
+  footer: "Wenn du dich nicht registriert hast, ignoriere diese E-Mail."
