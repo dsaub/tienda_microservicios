@@ -1,33 +1,73 @@
 services:
   redis:
     image: redis:8.12-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   email:
-    image: ghcr.io/dsaub/tienda_microservicios/email-service:latest
-    env_file: .env/email.env
-    depends_on:
-      - redis
-  auth:
-    image: ghcr.io/dsaub/tienda_microservicios/auth-service:latest
-    env_file: .env/auth.env
+    build: ./email
+    restart: unless-stopped
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      BRAND_NAME: ${BRAND_NAME:-MicroStore}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      DEBUG: ${DEBUG:-false}
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
+
+  auth:
+    build: ./auth
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${AUTH_DB_NAME:-auth}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER:-auth}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT:-6379}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      LOGGING_LEVEL_ROOT: ${LOGGING_LEVEL_ROOT:-INFO}
+      LOGGING_LEVEL_ME_ELORDENADOR_TIENDA_AUTH: ${LOGGING_LEVEL_ME_ELORDENADOR_TIENDA_AUTH:-INFO}
+    depends_on:
+      redis:
+        condition: service_healthy
       mariadb:
         condition: service_healthy
-    networks:
-      - default
-      - web
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.tienda-auth.rule=Host(`tienda.localhost`) && PathPrefix(`/api/auth`)"
-      - "traefik.http.routers.tienda-auth.entrypoints=web"
-      - "traefik.docker.network=web"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
   mariadb:
     image: mariadb:13
-    env_file: .env/mariadb.env
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-tienda}
+      MARIADB_USER: ${MARIADB_USER:-user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth}
+      AUTH_DB_USER: ${AUTH_DB_USER:-auth}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
     volumes:
       - "db:/var/lib/mysql"
-      - "./databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro"
+      - "./init-databases.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro"
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -37,7 +77,3 @@ services:
 
 volumes:
   db:
-networks:
-  web:
-    name: web
-    external: true
