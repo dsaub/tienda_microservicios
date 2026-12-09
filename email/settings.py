@@ -13,7 +13,7 @@ def load_vars():
         vault_addr=VAULT_ADDR,
         vault_role_id=VAULT_ROLE_ID,
         vault_secret_id=VAULT_SECRET_ID,
-        vault_mount="kv"
+        vault_mount=os.environ.get("VAULT_MOUNT", "secret")
     )
 
     return vault.read_secret(VAULT_SECRET_PATH)
