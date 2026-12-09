@@ -1,12 +1,13 @@
 import redis
 import json
+import os
 from models import EmailMessage
 from renderer import render
-from settings import settings
+
 import logging
 from mailing import send_email
 from jinja2 import Environment
-if settings.debug:
+if os.environ["DEBUG"] == "true":
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -16,6 +17,8 @@ else:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
+
+from settings import settings
 log = logging.getLogger(__name__)
 
 
