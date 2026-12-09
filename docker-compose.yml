@@ -12,10 +12,16 @@ services:
     build: ./email
     restart: unless-stopped
     environment:
-      VAULT_ADDR: ${VAULT_ADDR:-https://vault.elordenador.org}
-      VAULT_ROLE_ID: ${EMAIL_VAULT_ROLE_ID:?falta el RoleID de emails-prod}
-      VAULT_SECRET_PATH: ${EMAIL_VAULT_SECRET_PATH:-prod/emails}
-      VAULT_SECRET_ID: ${EMAIL_VAULT_SECRET_ID:?falta el SecretID}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      BRAND_NAME: ${BRAND_NAME:-MicroStore}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TLS: ${SMTP_TLS:-true}
       DEBUG: ${DEBUG:-false}
     depends_on:
       redis:
@@ -67,16 +73,6 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
-  mongodb:
-    image: bitnami/mongodb:9.0
-    volumes:
-      - "mongodb_data:/bitnami/mongodb"
-    enviromment:
-      MONGODB_ROOT_USER: ${MONGODB_ROOT_USER:-admin}
-      MONGODB_ROOT_PASSWORD: ${MONGODB_ROOT_PASSWORD:-toor}
-      MONGODB_USERNAME: ${MONGODB_USERNAME:-user}
-      MONGODB_PASSWORD: ${MONGODB_PASSWORD:-resu}
-      MONGODB_DATABASE: ${MONGODB_DATABASE:-product}
+
 volumes:
   db:
-  mondodb_data:
