@@ -16,7 +16,10 @@ def load_vars():
         vault_mount=os.environ.get("VAULT_MOUNT", "secret")
     )
 
-    return vault.read_secret(VAULT_SECRET_PATH)
+    # read_secret devuelve la respuesta completa de hvac; el secreto KV v2 está en data.data
+    secret = vault.read_secret(VAULT_SECRET_PATH)["data"]["data"]
+    # Acepta claves en mayúsculas (SMTP_HOST) o minúsculas (smtp_host)
+    return {key.lower(): value for key, value in secret.items()}
     
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore", frozen=True)

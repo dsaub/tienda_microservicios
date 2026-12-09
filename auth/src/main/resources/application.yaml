@@ -1,6 +1,16 @@
 spring:
   application:
     name: auth
+  # Las claves con nombre Spring en Vault (spring.datasource.url...) tienen prioridad;
+  # si no, se usan estas, que aceptan claves estilo env (SPRING_DATASOURCE_URL) o las AUTH_DB_* de Coolify
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://mariadb:3306/${AUTH_DB_NAME:auth}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:${AUTH_DB_USER:auth}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${AUTH_DB_PASSWORD:}}
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:${REDIS_HOST:redis}}
+      port: ${SPRING_DATA_REDIS_PORT:${REDIS_PORT:6379}}
   jpa:
     hibernate:
       ddl-auto: validate # Evita que Hibernate modifique tablas y deja el control a Flyway
@@ -17,4 +27,5 @@ spring:
         app-role-path: approle
 
 jwt:
-  expiration: 86400000
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000}
