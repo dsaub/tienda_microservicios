@@ -60,3 +60,8 @@ tasks.named('test') {
 tasks.named('jar') {
     enabled = false
 }
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:2026.0.0"
+    }
+}

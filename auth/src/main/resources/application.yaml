@@ -1,4 +1,10 @@
 spring:
+  application:
+    name: auth
+  jpa:
+    hibernate:
+      ddl-auto: validate # Evita que Hibernate modifique tablas y deja el control a Flyway
+    open-in-view: false  # Quita el warning al arrancar y libera conexiones de MariaDB antes
   config:
     import: "vault:///${SECRET_PATH}"
   cloud:
@@ -9,3 +15,6 @@ spring:
         role-id: "${ROLE_ID}"
         secret-id: "${SECRET_ID}"
         app-role-path: approle
+
+jwt:
+  expiration: 86400000
