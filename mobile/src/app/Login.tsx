@@ -1,10 +1,12 @@
 import { useNavigation } from "expo-router";
 import { useState } from "react";
 import { StyleSheet } from 'react-native';
-import { Button, Surface, Text, TextInput } from "react-native-paper";
+import { Button, Portal, Snackbar, Surface, Text, TextInput } from "react-native-paper";
 const Login = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertMessage, setAlertMessage] = useState("");
     const loginAction = async () => {
         try {
             const response = await fetch("https://tienda.app.elordenador.org/api/auth/login", {
@@ -15,7 +17,15 @@ const Login = () => {
                 body: JSON.stringify({email,password})
             });
             if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+                if (response.status === 401) {
+                    setAlertMessage("El usuario y/o la contraseña son incorrectos");
+                    setAlertVisible(true);
+                } else if (response.status === 403) {
+                    setAlertMessage("Debe de verificar primero la cuenta para poder usarla");
+                    setAlertVisible(true);
+                } else {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
             }
             const data = await response.json();
             console.log(data);
@@ -34,6 +44,15 @@ const Login = () => {
                 
             </Surface>
             <Button mode="contained-tonal" style={styles.loginBtn} onPress={loginAction}>Login</Button>
+            <Portal>
+                <Snackbar
+                    visible={alertVisible}
+                    onDismiss={() => setAlertVisible(false)}
+                    duration={3000}
+                    action={{ label: "Cerrar", onPress: () => setAlertVisible(false) }}>
+                    {alertMessage}
+                </Snackbar>
+            </Portal>
         </Surface>
     )
 }

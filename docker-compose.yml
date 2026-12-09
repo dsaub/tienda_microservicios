@@ -12,17 +12,10 @@ services:
     build: ./email
     restart: unless-stopped
     environment:
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      BRAND_NAME: ${BRAND_NAME:-MicroStore}
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_FROM: ${SMTP_FROM}
-      SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_SSL: ${SMTP_SSL:-false}
-      SMTP_TLS: ${SMTP_TLS:-true}
-      DEBUG: ${DEBUG:-false}
+      VAULT_ADDR: ${VAULT_ADDR}
+      ROLE_ID: ${EMAIL_ROLE_ID}
+      SECRET_ID: ${EMAIL_SECRET_ID}
+      SECRET_PATH: ${EMAIL_SECRET_PATH}
     depends_on:
       redis:
         condition: service_healthy
@@ -33,15 +26,10 @@ services:
     expose:
       - "8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${AUTH_DB_NAME:-auth}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER:-auth}
-      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD}
-      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
-      SPRING_DATA_REDIS_PORT: ${REDIS_PORT:-6379}
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
-      LOGGING_LEVEL_ROOT: ${LOGGING_LEVEL_ROOT:-INFO}
-      LOGGING_LEVEL_ME_ELORDENADOR_TIENDA_AUTH: ${LOGGING_LEVEL_ME_ELORDENADOR_TIENDA_AUTH:-INFO}
+      VAULT_ADDR: ${VAULT_ADDR}
+      ROLE_ID: ${AUTH_ROLE_ID}
+      SECRET_ID: ${AUTH_SECRET_ID}
+      SECRET_PATH: ${AUTH_SECRET_PATH}
     depends_on:
       redis:
         condition: service_healthy
