@@ -14,5 +14,5 @@ class Settings(BaseSettings):
     smtp_ssl: bool = Field(default=False)
     smtp_tls: bool = Field(default=True)
     debug: bool = Field(default=False)
-
+    redis_password: str = Field(default="")
 settings = Settings()

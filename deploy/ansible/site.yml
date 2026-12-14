@@ -1,0 +1,32 @@
+---
+- name: Configurar Gateway
+  hosts: gateways
+  become: true
+  gather_facts: true
+
+  roles:
+    - gateway
+
+- name: Configurar máquinas de microservicios
+  hosts: microservices
+  become: true
+  gather_facts: true
+
+  roles:
+    - docker
+    - secrets
+- name: Desplegar Redis
+  hosts: email
+  become: true
+  gather_facts: true
+  roles:
+    - redis
+    
+- name: Desplegar Auth
+  hosts: auth
+  become: true
+  gather_facts: true
+  roles:
+    - auth_network
+    - mariadb
+    - auth

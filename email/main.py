@@ -26,7 +26,8 @@ r = redis.Redis(
     socket_timeout=20,
     socket_connect_timeout=5,
     socket_keepalive=True,
-    health_check_interval=30
+    health_check_interval=30,
+    password=settings.redis_password or None
 )
 logging.info("Entering Worker Loop")
 while True:

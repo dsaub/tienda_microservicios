@@ -1,0 +1,12 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table ip nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat;
+        policy accept;
+
+        ip saddr {{ gateway_subnet }} ip daddr != {{ gateway_subnet }} masquerade
+    }
+}

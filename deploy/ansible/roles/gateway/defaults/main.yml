@@ -1,0 +1,9 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for gateway
+gateway_subnet: "10.10.0.0/24"
+
+gateway_packages:
+  - nginx
+  - nftables
+  - curl

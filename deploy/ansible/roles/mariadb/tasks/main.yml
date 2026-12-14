@@ -1,0 +1,93 @@
+---
+- name: Instalar MariaDB y dependencias
+  ansible.builtin.apt:
+    name: "{{ mariadb_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Leer variables de entorno
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -c
+      - |
+        import json
+        from dotenv import dotenv_values
+        print(json.dumps(dotenv_values(
+            "{{ mariadb_env_file }}",
+            interpolate=False
+        )))
+  register: mariadb_env_result
+  changed_when: false
+  no_log: true
+
+- name: Cargar variables de MariaDB
+  ansible.builtin.set_fact:
+    mariadb_env: "{{ mariadb_env_result.stdout | from_json }}"
+    cacheable: false
+  no_log: true
+
+- name: Validar credenciales de MariaDB
+  ansible.builtin.assert:
+    that:
+      - mariadb_env.AUTH_DB_NAME | default('', true) | length > 0
+      - mariadb_env.AUTH_DB_USER | default('', true) | length > 0
+      - mariadb_env.AUTH_DB_PASSWORD | default('', true) | length > 0
+    fail_msg: "Faltan credenciales de MariaDB"
+  no_log: true
+
+- name: Configurar MariaDB
+  ansible.builtin.template:
+    src: 99-ansible.cnf.j2
+    dest: /etc/mysql/mariadb.conf.d/99-ansible.cnf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart MariaDB
+
+- name: Crear directorio de configuración systemd
+  ansible.builtin.file:
+    path: /etc/systemd/system/mariadb.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configurar dependencia de Docker
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      Requires=docker.service
+      After=docker.service
+    dest: /etc/systemd/system/mariadb.service.d/docker.conf
+    mode: "0644"
+  notify: Restart MariaDB
+
+- name: Habilitar e iniciar MariaDB
+  ansible.builtin.systemd_service:
+    name: mariadb
+    daemon_reload: true
+    state: started
+    enabled: true
+
+- name: Aplicar cambios pendientes
+  ansible.builtin.meta: flush_handlers
+
+- name: Crear base de datos
+  ansible.mysql.mysql_db:
+    name: "{{ mariadb_env.AUTH_DB_NAME }}"
+    state: present
+    encoding: utf8mb4
+    collation: utf8mb4_unicode_ci
+    login_unix_socket: "{{ mariadb_socket }}"
+    config_file: ""
+
+- name: Crear usuario de la aplicación
+  ansible.mysql.mysql_user:
+    name: "{{ mariadb_env.AUTH_DB_USER }}"
+    password: "{{ mariadb_env.AUTH_DB_PASSWORD }}"
+    host: "{{ mariadb_allowed_host }}"
+    priv: "{{ mariadb_env.AUTH_DB_NAME }}.*:ALL"
+    state: present
+    login_unix_socket: "{{ mariadb_socket }}"
+    config_file: ""
+  no_log: true

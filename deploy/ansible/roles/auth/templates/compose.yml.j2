@@ -1,0 +1,27 @@
+services:
+  auth:
+    image: "{{ auth_image }}"
+    container_name: auth
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "{{ private_ip }}:{{ auth_host_port }}:{{ auth_container_port }}"
+
+    mem_limit: "{{ auth_memory_limit }}"
+
+    networks:
+      - auth_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+networks:
+  auth_network:
+    external: true

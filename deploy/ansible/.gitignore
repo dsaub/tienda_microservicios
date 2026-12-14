@@ -1,0 +1,4 @@
+inventory/hosts.json
+inventory/known_hosts*
+__pycache__/
+*.retry

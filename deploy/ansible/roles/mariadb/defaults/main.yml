@@ -1,0 +1,15 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for mariadb
+mariadb_packages:
+  - mariadb-server
+  - python3-pymysql
+  - python3-dotenv
+
+mariadb_socket: /run/mysqld/mysqld.sock
+mariadb_port: 3306
+
+mariadb_bind_address: "172.30.0.1"
+mariadb_allowed_host: "172.30.0.%"
+
+mariadb_env_file: "/opt/{{ inventory_hostname }}/.env"

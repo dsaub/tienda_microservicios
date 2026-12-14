@@ -1,0 +1,28 @@
+bind 127.0.0.1 {{ redis_bind_address }}
+protected-mode yes
+
+port {{ redis_port }}
+tcp-backlog 511
+timeout 0
+tcp-keepalive 300
+
+daemonize no
+supervised systemd
+
+loglevel notice
+logfile ""
+
+databases 16
+
+dir /var/lib/redis
+dbfilename dump.rdb
+
+requirepass {{ redis_password }}
+
+maxmemory {{ redis_maxmemory }}
+maxmemory-policy {{ redis_maxmemory_policy }}
+
+appendonly {{ redis_appendonly }}
+appendfsync {{ redis_appendfsync }}
+
+save ""

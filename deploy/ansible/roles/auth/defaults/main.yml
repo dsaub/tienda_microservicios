@@ -1,0 +1,6 @@
+---
+auth_deploy_dir: /opt/auth
+auth_image: "ghcr.io/dsaub/tienda_microservicios/auth-service:latest"
+auth_host_port: 80
+auth_container_port: 8080
+auth_memory_limit: "768m"

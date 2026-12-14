@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for gateway
+- name: Apply sysctl
+  ansible.builtin.command:
+    cmd: sysctl --system
+
+- name: Restart nftables
+  ansible.builtin.systemd_service:
+    name: nftables
+    state: restarted

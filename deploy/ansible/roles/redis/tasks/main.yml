@@ -1,0 +1,52 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for redis
+- name: Validar contraseña de redis
+  ansible.builtin.assert:
+    that:
+      - redis_password is match('^[a-f0-9]{64}$')
+    fail_msg: "Redis necesita una contraseña hexadecimal de 64 caracteres"
+  no_log: true
+
+- name: Instalar Redis
+  ansible.builtin.apt:
+    name: "{{ redis_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configurar Redis
+  ansible.builtin.template:
+    src: redis.conf.j2
+    dest: /etc/redis/redis.conf
+    owner: root
+    group: redis
+    mode: "0640"
+  notify: Restart Redis
+  no_log: true
+  diff: false
+
+- name: Habilitar e iniciar Redis
+  ansible.builtin.systemd_service:
+    name: redis-server
+    enabled: true
+    state: started
+
+- name: Aplicar cambios pendientes
+  ansible.builtin.meta: flush_handlers
+
+- name: Comprobar funcionamiento de Redis
+  ansible.builtin.command:
+    argv:
+      - redis-cli
+      - -h
+      - "127.0.0.1"
+      - -p
+      - "{{ redis_port }}"
+      - PING
+  environment:
+    REDISCLI_AUTH: "{{ redis_password }}"
+  register: redis_ping
+  changed_when: false
+  failed_when: redis_ping.rc != 0 or redis_ping.stdout != "PONG"
+  no_log: true

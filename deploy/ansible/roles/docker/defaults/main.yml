@@ -1,0 +1,18 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for docker
+docker_repository_url: "https://download.docker.com/linux/debian"
+
+docker_dependencies:
+  - ca-certificates
+  - curl
+  - python3-debian
+
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+docker_log_max_size: "10m"
+docker_log_max_files: "3"

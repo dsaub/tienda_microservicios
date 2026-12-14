@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for redis
+redis_packages:
+  - redis-server
+  - redis-tools
+
+redis_bind_address: "{{ private_ip }}"
+redis_port: 6379
+
+redis_maxmemory: 128mb
+redis_maxmemory_policy: noeviction
+
+redis_appendonly: "yes"
+redis_appendfsync: everysec
+
+redis_password: >-
+  {{ lookup('ansible.builtin.ini',
+     'REDIS_PASSWORD',
+     type='properties',
+     file=playbook_dir + '/../secrets/redis.env') }}
