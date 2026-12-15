@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 
 with patch.dict(os.environ, {
     "REDIS_HOST": "localhost",
+    "REDIS_PASSWORD": "test",
     "BRAND_NAME": "Test Shop",
     "SMTP_HOST": "localhost",
     "SMTP_PORT": "587",
@@ -50,6 +51,29 @@ class RendererTests(unittest.TestCase):
 
 
 class MailerTests(unittest.TestCase):
+    @patch.object(mailing, "SMTP")
+    @patch.object(mailing, "SMTP_SSL")
+    def test_sends_and_reuses_implicit_tls_session(self, smtp_ssl, smtp):
+        with patch.object(mailing, "settings", unittest.mock.Mock(
+            smtp_ssl=True, smtp_host="smtp.example.test", smtp_port="465",
+            smtp_user="user", smtp_password="password", smtp_from="from@example.test",
+        )):
+            client = smtp_ssl.return_value
+            client.noop.return_value = (250, b"OK")
+            mailer = mailing.Mailer()
+            mailer.send("to@example.test", "First", "<p>Body</p>", "Body")
+            mailer.send("to@example.test", "Second", "<p>Body</p>", "Body")
+            mailer.close()
+
+        smtp.assert_not_called()
+        smtp_ssl.assert_called_once_with(
+            host="smtp.example.test", port="465", timeout=30, context=mailer._tls_context,
+        )
+        client.starttls.assert_not_called()
+        client.login.assert_called_once_with("user", "password")
+        self.assertEqual(client.send_message.call_count, 2)
+        client.close.assert_called_once()
+
     @patch.object(mailing, "SMTP")
     def test_reuses_authenticated_session_and_reconnects_before_send(self, smtp):
         first, second = Mock(), Mock()

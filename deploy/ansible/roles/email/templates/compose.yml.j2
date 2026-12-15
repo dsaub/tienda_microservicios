@@ -5,4 +5,6 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      REDIS_HOST: "{{ private_ip }}"
     mem_limit: "{{ email_memory_limit }}"

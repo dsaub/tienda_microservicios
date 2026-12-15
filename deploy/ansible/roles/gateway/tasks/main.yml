@@ -38,3 +38,29 @@
     name: nginx
     enabled: true
     state: started
+
+- name: Configurar reverse proxy
+  ansible.builtin.template:
+    src: microservices.conf.j2
+    dest: /etc/nginx/sites-available/microservices.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Eliminar sitio predeterminado
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Habilitar reverse proxy
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/microservices.conf
+    dest: /etc/nginx/sites-enabled/microservices.conf
+    state: link
+  notify: Reload nginx
+- name: Validar configuración de Nginx
+  ansible.builtin.command:
+    cmd: nginx -t
+  changed_when: false

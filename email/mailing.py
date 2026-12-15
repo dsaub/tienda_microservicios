@@ -2,12 +2,11 @@ import logging
 import ssl
 from email.message import EmailMessage
 from functools import cached_property
-from smtplib import SMTP, SMTPException, SMTPServerDisconnected
+from smtplib import SMTP, SMTP_SSL, SMTPException, SMTPServerDisconnected
 
 from settings import settings
 
 log = logging.getLogger(__name__)
-
 
 class Mailer:
     def __init__(self) -> None:
@@ -35,11 +34,16 @@ class Mailer:
             self.close()
 
         if settings.smtp_ssl:
-            raise NotImplementedError("Implicit SMTP TLS is not supported")
+            smtp = SMTP_SSL(
+                host=settings.smtp_host, port=settings.smtp_port,
+                timeout=30, context=self._tls_context,
+            )
+        else:
+            smtp = SMTP(host=settings.smtp_host, port=settings.smtp_port, timeout=30)
 
-        smtp = SMTP(host=settings.smtp_host, port=settings.smtp_port, timeout=30)
         try:
-            smtp.starttls(context=self._tls_context)
+            if not settings.smtp_ssl:
+                smtp.starttls(context=self._tls_context)
             smtp.login(settings.smtp_user, settings.smtp_password)
         except (OSError, SMTPException):
             smtp.close()

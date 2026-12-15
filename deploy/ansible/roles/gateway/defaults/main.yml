@@ -7,3 +7,7 @@ gateway_packages:
   - nginx
   - nftables
   - curl
+
+gateway_http_port: 80
+gateway_auth_host: "{{ hostvars['auth']['private_ip'] }}"
+gateway_auth_port: 80
