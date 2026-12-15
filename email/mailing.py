@@ -1,28 +1,58 @@
-from smtplib import SMTP, SMTP_SSL
-from settings import settings
 import logging
 import ssl
 from email.message import EmailMessage
+from functools import cached_property
+from smtplib import SMTP, SMTPException, SMTPServerDisconnected
+
+from settings import settings
 
 log = logging.getLogger(__name__)
 
-def send_email(to: str, subject: str, html: str, text: str):
-    contexto = ssl.create_default_context()
-    if settings.smtp_ssl:
-        # Estamos usando SSL
-        raise NotImplementedError()
 
-    else:
-        # Estamos usando TLS
-        with SMTP(host=settings.smtp_host, port=settings.smtp_port) as smtp:
-            smtp.starttls(context=contexto)
+class Mailer:
+    def __init__(self) -> None:
+        self._smtp: SMTP | None = None
+
+    @cached_property
+    def _tls_context(self) -> ssl.SSLContext:
+        return ssl.create_default_context()
+
+    def close(self) -> None:
+        if self._smtp is not None:
+            smtp, self._smtp = self._smtp, None
+            smtp.close()
+
+    def _connection(self) -> SMTP:
+        if self._smtp is not None:
+            try:
+                status, _ = self._smtp.noop()
+            except SMTPServerDisconnected:
+                log.debug("SMTP connection closed before send; reconnecting")
+            else:
+                if status == 250:
+                    return self._smtp
+                log.warning("SMTP NOOP returned %s; reconnecting", status)
+            self.close()
+
+        if settings.smtp_ssl:
+            raise NotImplementedError("Implicit SMTP TLS is not supported")
+
+        smtp = SMTP(host=settings.smtp_host, port=settings.smtp_port)
+        try:
+            smtp.starttls(context=self._tls_context)
             smtp.login(settings.smtp_user, settings.smtp_password)
-            msg = EmailMessage()
-            msg["Subject"] = subject
-            msg["From"] = settings.smtp_from
-            msg["To"] = to
+        except (OSError, SMTPException):
+            smtp.close()
+            raise
+        self._smtp = smtp
+        return smtp
 
-            msg.set_content(text)
-            msg.add_alternative(html, subtype="html")
+    def send(self, to: str, subject: str, html: str, text: str) -> None:
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = settings.smtp_from
+        msg["To"] = to
+        msg.set_content(text)
+        msg.add_alternative(html, subtype="html")
 
-            smtp.send_message(msg)
+        self._connection().send_message(msg)

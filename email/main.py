@@ -1,60 +1,71 @@
-import redis
 import json
+import logging
+
+import redis
+
+from mailing import Mailer
 from models import EmailMessage
 from renderer import render
 from settings import settings
-import logging
-from mailing import send_email
-from jinja2 import Environment
-if settings.debug:
-    logging.basicConfig(
-        level=logging.DEBUG,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-    )
-else:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-    )
+
 log = logging.getLogger(__name__)
 
 
-r = redis.Redis(
-    host=settings.redis_host,
-    port=settings.redis_port,
-    db=0,
-    socket_timeout=20,
-    socket_connect_timeout=5,
-    socket_keepalive=True,
-    health_check_interval=30,
-    password=settings.redis_password or None
-)
-logging.info("Entering Worker Loop")
-while True:
-    metadata = r.brpop('alarm_queue', timeout=15)
-    if metadata is None:
-        log.debug("Timeout reached, trying again...")
-        continue
-    log.info("Received new message, starting process")
-    message_info = json.loads(metadata[1].decode('utf-8'))
-    log.debug("Metadata: %s", message_info)
-    if message_info['type'] != "EMAIL":
-        log.debug("Message type is not email, ignoring it.")
-        continue
-    full_message = r.hgetall(f"message:email: {message_info['id']}")
-    log.debug("Full Message: %s", full_message)
-    log.info(f"Processing message ID: {message_info['id']} from sender {message_info['recipient_id']}")
+def run_worker(client: redis.Redis, mailer: Mailer) -> None:
+    log.info("Entering Worker Loop")
+    while True:
+        metadata = client.brpop("alarm_queue", timeout=15)
+        if metadata is None:
+            log.debug("Timeout reached, trying again...")
+            continue
 
-    raw = {k.decode(): v.decode() for k, v in full_message.items()}
+        message_info = json.loads(metadata[1])
+        if message_info["type"] != "EMAIL":
+            log.debug("Message type is not email, ignoring it.")
+            continue
 
-    message = EmailMessage(
-        id=message_info["id"],
-        recipient_id=message_info["recipient_id"],
-        type=raw["type"],
-        locale=raw["locale"],
-        variables=json.loads(raw["variables"])
+        message_id = message_info["id"]
+        log.info("Processing email message ID: %s", message_id)
+        email_type, locale, variables = client.hmget(
+            f"message:email: {message_id}", ("type", "locale", "variables")
+        )
+        if email_type is None or locale is None or variables is None:
+            raise ValueError(f"Missing Redis email fields for message {message_id}")
+
+        message = EmailMessage(
+            id=message_id,
+            recipient_id=message_info["recipient_id"],
+            type=email_type,
+            locale=locale,
+            variables=json.loads(variables),
+        )
+        email = render(message, brand_name=settings.brand_name)
+        mailer.send(message.variables["email"], email.subject, email.html, email.text)
+        log.info("Sent email message %s (%s, %s)", message.id, message.type, email.locale)
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if settings.debug else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    log.debug("Message: %s", message.model_dump(mode="json"))
-    email = render(message, brand_name=settings.brand_name)
-    log.info("Rendered %s in %s: %r", message.type, email.locale, email.subject)
-    send_email(message.variables["email"], email.subject, email.html, email.text)
+    mailer = Mailer()
+    try:
+        with redis.Redis(
+            host=settings.redis_host,
+            port=settings.redis_port,
+            db=0,
+            socket_timeout=20,
+            socket_connect_timeout=5,
+            socket_keepalive=True,
+            health_check_interval=30,
+            password=settings.redis_password or None,
+            decode_responses=True,
+        ) as client:
+            run_worker(client, mailer)
+    finally:
+        mailer.close()
+
+
+if __name__ == "__main__":
+    main()
