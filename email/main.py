@@ -18,7 +18,6 @@ def run_worker(client: redis.Redis, mailer: Mailer) -> None:
         if metadata is None:
             log.debug("Timeout reached, trying again...")
             continue
-
         message_info = json.loads(metadata[1])
         if message_info["type"] != "EMAIL":
             log.debug("Message type is not email, ignoring it.")
@@ -59,7 +58,7 @@ def main() -> None:
             socket_connect_timeout=5,
             socket_keepalive=True,
             health_check_interval=30,
-            password=settings.redis_password or None,
+            password=settings.redis_password,
             decode_responses=True,
         ) as client:
             run_worker(client, mailer)
