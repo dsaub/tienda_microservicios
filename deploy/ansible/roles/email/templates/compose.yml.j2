@@ -1,0 +1,8 @@
+services:
+  email:
+    image: "{{ email_image }}"
+    container_name: email
+    restart: unless-stopped
+    env_file:
+      - .env
+    mem_limit: "{{ email_memory_limit }}"

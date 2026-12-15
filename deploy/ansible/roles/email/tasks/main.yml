@@ -1,0 +1,28 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for email
+
+- name: Configurar Docker Compose de Email
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{email_deploy_dir}}/compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Validar Docker Compose
+  ansible.builtin.command:
+    cmd: docker compose config --quiet
+    chdir: "{{ email_deploy_dir }}"
+  changed_when: false
+  no_log: true
+
+- name: Desplegar Email
+  community.docker.docker_compose_v2:
+    project_src: "{{ email_deploy_dir }}"
+    state: present
+    pull: always
+    wait: true
+    wait_timeout: 60
+  no_log: true
+  
